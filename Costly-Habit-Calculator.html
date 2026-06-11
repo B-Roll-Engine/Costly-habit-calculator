@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Costly Habit Calculator — Costly Choices</title>
+<meta name="description" content="Discover the shocking true lifetime cost of your daily habits. See what your coffee, subscriptions, and takeout really cost you over 10–30 years.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --bg: #0a0a08;
+    --surface: #111110;
+    --surface2: #1a1a17;
+    --border: #2a2a25;
+    --accent: #e8c547;
+    --accent2: #e85d47;
+    --text: #f0ede4;
+    --text-muted: #7a7a6e;
+    --text-dim: #4a4a42;
+    --green: #4ecf82;
+    --font-display: 'Bebas Neue', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.4;
+  }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 24px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 400px;
+    background: radial-gradient(ellipse, rgba(232,197,71,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .brand {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.1s;
+  }
+
+  .brand a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .brand a:hover { text-decoration: underline; }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.2s;
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(64px, 12vw, 130px);
+    line-height: 0.9;
+    letter-spacing: 0.01em;
+    color: var(--text);
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.7s ease forwards 0.3s;
+  }
+
+  h1 span {
+    color: var(--accent);
+    display: block;
+  }
+
+  .hero-sub {
+    font-size: 16px;
+    color: var(--text-muted);
+    max-width: 480px;
+    line-height: 1.7;
+    margin-bottom: 48px;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.5s;
+  }
+
+  .scroll-cue {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeUp 0.6s ease forwards 0.7s;
+    cursor: pointer;
+    width: fit-content;
+    border: none;
+    background: none;
+    color: var(--text-dim);
+  }
+
+  .scroll-cue:hover { color: var(--accent); }
+
+  .scroll-line {
+    width: 40px;
+    height: 1px;
+    background: var(--text-dim);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .scroll-line::after {
+    content: '';
+    position: absolute;
+    left: -100%;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--accent);
+    animation: scanline 2s ease infinite;
+  }
+
+  /* CALCULATOR SECTION */
+  .calculator-section {
+    padding: 80px 24px;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 48px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* HABIT PRESETS */
+  .presets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 8px;
+    margin-bottom: 40px;
+  }
+
+  .preset-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    padding: 12px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 13px;
+    font-weight: 400;
+    text-align: left;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .preset-btn:hover {
+    border-color: var(--accent);
+    color: var(--text);
+    background: var(--surface2);
+  }
+
+  .preset-btn.active {
+    border-color: var(--accent);
+    background: rgba(232,197,71,0.06);
+    color: var(--accent);
+  }
+
+  .preset-emoji { font-size: 18px; }
+  .preset-name { font-weight: 500; font-size: 12px; }
+
+  /* INPUTS */
+  .inputs-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    margin-bottom: 40px;
+  }
+
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  @media (max-width: 520px) {
+    .input-row { grid-template-columns: 1fr; }
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .field-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  .field-input-wrap {
+    position: relative;
+  }
+
+  .field-prefix {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+
+  input[type="number"],
+  input[type="text"],
+  select {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 16px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  .has-prefix input { padding-left: 30px; }
+
+  input:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  select {
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237a7a6e' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  select option { background: var(--surface); }
+
+  /* SLIDER */
+  .slider-field { grid-column: 1 / -1; }
+
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .slider-value {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+    box-shadow: 0 0 0 4px rgba(232,197,71,0.15);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+    cursor: pointer;
+    box-shadow: 0 0 0 4px rgba(232,197,71,0.15);
+  }
+
+  /* CALCULATE BUTTON */
+  .calc-btn {
+    width: 100%;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 18px 32px;
+    font-family: var(--font-display);
+    font-size: 22px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .calc-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0);
+    transition: background 0.2s;
+  }
+
+  .calc-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 32px rgba(232,197,71,0.3);
+  }
+
+  .calc-btn:active { transform: translateY(0); }
+
+  /* RESULTS */
+  #results {
+    display: none;
+    margin-top: 80px;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: all 0.6s ease;
+  }
+
+  #results.visible {
+    display: block;
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* BIG NUMBER */
+  .drain-hero {
+    text-align: center;
+    padding: 60px 24px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .drain-hero::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(ellipse, rgba(232,85,71,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .drain-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  .drain-habit-name {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+  }
+
+  .drain-amount {
+    font-family: var(--font-display);
+    font-size: clamp(64px, 14vw, 120px);
+    line-height: 1;
+    color: var(--accent2);
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+
+  .drain-period {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .drain-verdict {
+    margin-top: 20px;
+    font-size: 15px;
+    color: var(--text-muted);
+    max-width: 400px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.7;
+  }
+
+  /* BREAKDOWN GRID */
+  .breakdown-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+
+  @media (max-width: 520px) {
+    .breakdown-grid { grid-template-columns: 1fr; }
+  }
+
+  .breakdown-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 20px 16px;
+    text-align: center;
+  }
+
+  .breakdown-card-label {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .breakdown-card-amount {
+    font-family: var(--font-display);
+    font-size: 32px;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .breakdown-card-sub {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+
+  /* CHART */
+  .chart-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 32px 24px;
+    margin-bottom: 32px;
+  }
+
+  .chart-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .chart-container {
+    position: relative;
+    height: 260px;
+  }
+
+  /* INVESTMENT CALLOUT */
+  .invest-callout {
+    background: rgba(78,207,130,0.05);
+    border: 1px solid rgba(78,207,130,0.2);
+    border-radius: 8px;
+    padding: 28px 24px;
+    margin-bottom: 32px;
+  }
+
+  .invest-callout-header {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .invest-callout-amount {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 7vw, 64px);
+    color: var(--green);
+    line-height: 1;
+    margin-bottom: 8px;
+  }
+
+  .invest-callout-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* WHAT ELSE */
+  .what-else {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 28px 24px;
+    margin-bottom: 32px;
+  }
+
+  .what-else-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .what-else-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+  }
+
+  .what-else-item {
+    background: var(--surface2);
+    border-radius: 6px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  .what-else-item strong {
+    display: block;
+    font-weight: 500;
+    color: var(--text);
+    font-size: 15px;
+    font-family: var(--font-mono);
+    margin-bottom: 4px;
+  }
+
+  /* EMAIL CAPTURE */
+  .email-capture {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 36px 28px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .email-capture::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+  }
+
+  .email-capture-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .email-capture h3 {
+    font-family: var(--font-display);
+    font-size: 28px;
+    color: var(--text);
+    margin-bottom: 8px;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+  }
+
+  .email-capture-desc {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    line-height: 1.7;
+    max-width: 460px;
+  }
+
+  .email-capture-desc strong {
+    color: var(--text);
+    font-weight: 500;
+  }
+
+  .email-form {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .email-input-wrap {
+    flex: 1;
+    min-width: 220px;
+    position: relative;
+  }
+
+  .email-input-wrap input[type="email"] {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 14px 18px;
+    border-radius: 4px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .email-input-wrap input[type="email"]::placeholder {
+    color: var(--text-dim);
+  }
+
+  .email-input-wrap input[type="email"]:focus {
+    border-color: var(--accent);
+  }
+
+  .email-submit-btn {
+    background: var(--accent2);
+    color: #fff;
+    border: none;
+    padding: 14px 24px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .email-submit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(232,93,71,0.3);
+  }
+
+  .email-privacy {
+    margin-top: 12px;
+    font-size: 11px;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .email-success {
+    display: none;
+    text-align: center;
+    padding: 20px 0 8px;
+  }
+
+  .email-success-icon {
+    font-size: 32px;
+    margin-bottom: 10px;
+  }
+
+  .email-success h4 {
+    font-family: var(--font-display);
+    font-size: 24px;
+    color: var(--green);
+    margin-bottom: 6px;
+    letter-spacing: 0.02em;
+  }
+
+  .email-success p {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* SHARE / CTA */
+  .cta-block {
+    border: 1px solid rgba(232,197,71,0.2);
+    border-radius: 8px;
+    padding: 36px 28px;
+    text-align: center;
+    background: rgba(232,197,71,0.03);
+    margin-bottom: 32px;
+  }
+
+  .cta-block h3 {
+    font-family: var(--font-display);
+    font-size: 32px;
+    color: var(--text);
+    margin-bottom: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  .cta-block p {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 24px;
+    max-width: 380px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .cta-buttons {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    padding: 14px 28px;
+    font-family: var(--font-display);
+    font-size: 18px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-block;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 24px rgba(232,197,71,0.25);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 14px 28px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.1em;
+    cursor: pointer;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-block;
+    text-transform: uppercase;
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--text-muted);
+    color: var(--text);
+  }
+
+  /* RESET */
+  .reset-link {
+    text-align: center;
+    margin-top: 16px;
+  }
+
+  .reset-link button {
+    background: none;
+    border: none;
+    color: var(--text-dim);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .reset-link button:hover { color: var(--text-muted); }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 24px;
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: gap;
+    gap: 16px;
+  }
+
+  .footer-brand {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+  }
+
+  .footer-brand a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .footer-note {
+    font-size: 11px;
+    color: var(--text-dim);
+    text-align: right;
+    max-width: 280px;
+    line-height: 1.6;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scanline {
+    0% { left: -100%; }
+    50%, 100% { left: 100%; }
+  }
+
+  @keyframes countUp {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .drain-amount { animation: countUp 0.5s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+
+  /* TOOLTIP */
+  .field-hint {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* CUSTOM HABIT NAME */
+  .habit-name-field {
+    margin-bottom: 24px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="brand">
+    <a href="https://www.youtube.com/@Costly_Choices_Official" target="_blank" rel="noopener">⬥ Costly Choices</a>
+  </div>
+  <p class="hero-eyebrow">Free Tool · No Login · No Data Collected</p>
+  <h1>How Much<span>Is It Really<br>Costing You?</span></h1>
+  <p class="hero-sub">Enter any daily habit — coffee, takeout, cigarettes, subscriptions — and see its true lifetime cost. The number will shock you.</p>
+  <button class="scroll-cue" onclick="document.getElementById('calc').scrollIntoView({behavior:'smooth'})">
+    <span class="scroll-line"></span>
+    Calculate yours
+  </button>
+</section>
+
+<!-- CALCULATOR -->
+<section class="calculator-section" id="calc">
+  <div class="section-label">Step 1 — Pick a habit or enter your own</div>
+
+  <!-- PRESETS -->
+  <div class="presets-grid" id="presets">
+    <button class="preset-btn" data-name="Daily Coffee" data-cost="5.50" data-freq="daily" onclick="applyPreset(this)">
+      <span class="preset-emoji">☕</span>
+      <span class="preset-name">Daily Coffee</span>
+    </button>
+    <button class="preset-btn" data-name="Cigarettes" data-cost="12.00" data-freq="daily" onclick="applyPreset(this)">
+      <span class="preset-emoji">🚬</span>
+      <span class="preset-name">Cigarettes</span>
+    </button>
+    <button class="preset-btn" data-name="Takeout Lunch" data-cost="14.00" data-freq="daily" onclick="applyPreset(this)">
+      <span class="preset-emoji">🥡</span>
+      <span class="preset-name">Takeout Lunch</span>
+    </button>
+    <button class="preset-btn" data-name="Streaming Apps" data-cost="45.00" data-freq="monthly" onclick="applyPreset(this)">
+      <span class="preset-emoji">📺</span>
+      <span class="preset-name">Streaming Apps</span>
+    </button>
+    <button class="preset-btn" data-name="Energy Drinks" data-cost="4.00" data-freq="daily" onclick="applyPreset(this)">
+      <span class="preset-emoji">⚡</span>
+      <span class="preset-name">Energy Drinks</span>
+    </button>
+    <button class="preset-btn" data-name="Weekend Drinks" data-cost="60.00" data-freq="weekly" onclick="applyPreset(this)">
+      <span class="preset-emoji">🍺</span>
+      <span class="preset-name">Weekend Drinks</span>
+    </button>
+    <button class="preset-btn" data-name="Gym Membership" data-cost="50.00" data-freq="monthly" onclick="applyPreset(this)">
+      <span class="preset-emoji">💪</span>
+      <span class="preset-name">Gym (unused)</span>
+    </button>
+    <button class="preset-btn" data-name="Fast Food" data-cost="10.00" data-freq="daily" onclick="applyPreset(this)">
+      <span class="preset-emoji">🍔</span>
+      <span class="preset-name">Fast Food</span>
+    </button>
+  </div>
+
+  <div class="section-label">Step 2 — Adjust the details</div>
+
+  <div class="inputs-stack">
+
+    <!-- Habit Name -->
+    <div class="field habit-name-field">
+      <label class="field-label" for="habitName">Habit name</label>
+      <input type="text" id="habitName" placeholder="e.g. Morning coffee" maxlength="40">
+    </div>
+
+    <div class="input-row">
+      <!-- Cost -->
+      <div class="field">
+        <label class="field-label" for="habitCost">Cost per occurrence ($)</label>
+        <div class="field-input-wrap has-prefix">
+          <span class="field-prefix">$</span>
+          <input type="number" id="habitCost" placeholder="0.00" min="0.01" step="0.01">
+        </div>
+        <span class="field-hint">Average amount you spend each time</span>
+      </div>
+
+      <!-- Frequency -->
+      <div class="field">
+        <label class="field-label" for="habitFreq">How often?</label>
+        <div class="field-input-wrap">
+          <select id="habitFreq">
+            <option value="daily">Every day</option>
+            <option value="weekdays">Weekdays only (5×/week)</option>
+            <option value="weekly">Once a week</option>
+            <option value="monthly">Once a month</option>
+            <option value="custom">Custom — enter times/week</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom frequency -->
+    <div class="field" id="customFreqField" style="display:none;">
+      <label class="field-label" for="customTimes">Times per week</label>
+      <input type="number" id="customTimes" placeholder="3" min="1" max="21" step="1">
+    </div>
+
+    <!-- Years slider -->
+    <div class="field slider-field">
+      <div class="slider-header">
+        <label class="field-label" for="yearsSlider">Project over</label>
+        <span class="slider-value" id="yearsDisplay">20 years</span>
+      </div>
+      <input type="range" id="yearsSlider" min="1" max="40" value="20" step="1">
+    </div>
+
+    <!-- Return rate -->
+    <div class="input-row">
+      <div class="field">
+        <label class="field-label" for="returnRate">If invested — annual return (%)</label>
+        <div class="field-input-wrap">
+          <input type="number" id="returnRate" value="7" min="1" max="20" step="0.5">
+        </div>
+        <span class="field-hint">S&P 500 avg ≈ 7–10%</span>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="inflationRate">Inflation rate (%)</label>
+        <div class="field-input-wrap">
+          <input type="number" id="inflationRate" value="3" min="0" max="15" step="0.5">
+        </div>
+        <span class="field-hint">US avg ≈ 3%</span>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="calc-btn" onclick="calculate()">SHOW ME THE REAL COST</button>
+
+  <!-- RESULTS -->
+  <div id="results">
+
+    <div class="section-label" style="margin-top: 64px;">Your Results</div>
+
+    <!-- HERO NUMBER -->
+    <div class="drain-hero">
+      <div class="drain-label">Total spent on</div>
+      <div class="drain-habit-name" id="resultHabitName">—</div>
+      <div class="drain-amount" id="resultTotalCost">$0</div>
+      <div class="drain-period" id="resultPeriod">over 20 years</div>
+      <div class="drain-verdict" id="resultVerdict"></div>
+    </div>
+
+    <!-- BREAKDOWN -->
+    <div class="breakdown-grid">
+      <div class="breakdown-card">
+        <div class="breakdown-card-label">Per Year</div>
+        <div class="breakdown-card-amount" id="resultYearly">$0</div>
+        <div class="breakdown-card-sub">you're spending</div>
+      </div>
+      <div class="breakdown-card">
+        <div class="breakdown-card-label">Per Month</div>
+        <div class="breakdown-card-amount" id="resultMonthly">$0</div>
+        <div class="breakdown-card-sub">average</div>
+      </div>
+      <div class="breakdown-card">
+        <div class="breakdown-card-label">Inflation-Adjusted</div>
+        <div class="breakdown-card-amount" id="resultInflation">$0</div>
+        <div class="breakdown-card-sub">real cost in today's money</div>
+      </div>
+    </div>
+
+    <!-- CHART -->
+    <div class="chart-wrap">
+      <div class="chart-title">Cumulative spend over time</div>
+      <div class="chart-container">
+        <canvas id="growthChart"></canvas>
+      </div>
+    </div>
+
+    <!-- INVESTMENT CALLOUT -->
+    <div class="invest-callout">
+      <div class="invest-callout-header">💸 What if you invested it instead?</div>
+      <div class="invest-callout-amount" id="resultInvested">$0</div>
+      <div class="invest-callout-desc" id="resultInvestedDesc"></div>
+    </div>
+
+    <!-- EMAIL CAPTURE -->
+    <div class="email-capture">
+      <div class="email-capture-eyebrow">Free Download</div>
+      <h3>Get the Hidden Cost Report</h3>
+      <div class="email-capture-desc">
+        A free one-page PDF showing the <strong>12 most expensive unconscious habits</strong> — with their 20-year costs already calculated for you. No fluff. Just the numbers corporations don't want you to see.
+      </div>
+
+      <script src="https://f.convertkit.com/ckjs/ck.5.js"></script>
+      <form action="https://app.kit.com/forms/9248508/subscriptions" class="seva-form formkit-form" method="post" data-sv-form="9248508" data-uid="57b995c8fb" data-format="inline" data-version="5" data-options="{&quot;settings&quot;:{&quot;after_subscribe&quot;:{&quot;action&quot;:&quot;message&quot;,&quot;success_message&quot;:&quot;Success! Now check your email to confirm your subscription.&quot;,&quot;redirect_url&quot;:&quot;&quot;},&quot;analytics&quot;:{&quot;google&quot;:null,&quot;fathom&quot;:null,&quot;facebook&quot;:null,&quot;segment&quot;:null,&quot;pinterest&quot;:null,&quot;sparkloop&quot;:null,&quot;googletagmanager&quot;:null},&quot;modal&quot;:{&quot;trigger&quot;:&quot;timer&quot;,&quot;scroll_percentage&quot;:null,&quot;timer&quot;:5,&quot;devices&quot;:&quot;all&quot;,&quot;show_once_every&quot;:15},&quot;powered_by&quot;:{&quot;show&quot;:true,&quot;url&quot;:&quot;https://kit.com/features/forms?utm_campaign=poweredby&amp;utm_content=form&amp;utm_medium=referral&amp;utm_source=dynamic&quot;},&quot;recaptcha&quot;:{&quot;enabled&quot;:false},&quot;return_visitor&quot;:{&quot;action&quot;:&quot;show&quot;,&quot;custom_content&quot;:&quot;&quot;},&quot;slide_in&quot;:{&quot;display_in&quot;:&quot;bottom_right&quot;,&quot;trigger&quot;:&quot;timer&quot;,&quot;scroll_percentage&quot;:null,&quot;timer&quot;:5,&quot;devices&quot;:&quot;all&quot;,&quot;show_once_every&quot;:15},&quot;sticky_bar&quot;:{&quot;display_in&quot;:&quot;top&quot;,&quot;trigger&quot;:&quot;timer&quot;,&quot;scroll_percentage&quot;:null,&quot;timer&quot;:5,&quot;devices&quot;:&quot;all&quot;,&quot;show_once_every&quot;:15}},&quot;version&quot;:&quot;5&quot;}" min-width="400 500 600 700 800"><div data-style="clean"><ul class="formkit-alert formkit-alert-error" data-element="errors" data-group="alert"></ul><div data-element="fields" data-stacked="false" class="seva-fields formkit-fields"><div class="formkit-field"><input class="formkit-input" name="email_address" aria-label="Email Address" placeholder="Email Address" required="" type="email" style="color: rgb(0, 0, 0); border-color: rgb(227, 227, 227); border-radius: 4px; font-weight: 400;"></div><button data-element="submit" class="formkit-submit formkit-submit" style="color: rgb(255, 255, 255); background-color: rgb(22, 119, 190); border-radius: 4px; font-weight: 400;"><div class="formkit-spinner"><div></div><div></div><div></div></div><span class="">Subscribe</span></button></div><div class="formkit-powered-by-convertkit-container"><a href="https://kit.com/features/forms?utm_campaign=poweredby&amp;utm_content=form&amp;utm_medium=referral&amp;utm_source=dynamic" data-element="powered-by" class="formkit-powered-by-convertkit" data-variant="dark" target="_blank" rel="nofollow">Built with Kit</a></div></div><style>.formkit-form[data-uid="57b995c8fb"] *{box-sizing:border-box;}.formkit-form[data-uid="57b995c8fb"]{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}.formkit-form[data-uid="57b995c8fb"] legend{border:none;font-size:inherit;margin-bottom:10px;padding:0;position:relative;display:table;}.formkit-form[data-uid="57b995c8fb"] fieldset{border:0;padding:0.01em 0 0 0;margin:0;min-width:0;}.formkit-form[data-uid="57b995c8fb"] body:not(:-moz-handler-blocked) fieldset{display:table-cell;}.formkit-form[data-uid="57b995c8fb"] h1,.formkit-form[data-uid="57b995c8fb"] h2,.formkit-form[data-uid="57b995c8fb"] h3,.formkit-form[data-uid="57b995c8fb"] h4,.formkit-form[data-uid="57b995c8fb"] h5,.formkit-form[data-uid="57b995c8fb"] h6{color:inherit;font-size:inherit;font-weight:inherit;}.formkit-form[data-uid="57b995c8fb"] h2{font-size:1.5em;margin:1em 0;}.formkit-form[data-uid="57b995c8fb"] h3{font-size:1.17em;margin:1em 0;}.formkit-form[data-uid="57b995c8fb"] p{color:inherit;font-size:inherit;font-weight:inherit;}.formkit-form[data-uid="57b995c8fb"] ol:not([template-default]),.formkit-form[data-uid="57b995c8fb"] ul:not([template-default]),.formkit-form[data-uid="57b995c8fb"] blockquote:not([template-default]){text-align:left;}.formkit-form[data-uid="57b995c8fb"] p:not([template-default]),.formkit-form[data-uid="57b995c8fb"] hr:not([template-default]),.formkit-form[data-uid="57b995c8fb"] blockquote:not([template-default]),.formkit-form[data-uid="57b995c8fb"] ol:not([template-default]),.formkit-form[data-uid="57b995c8fb"] ul:not([template-default]){color:inherit;font-style:initial;}.formkit-form[data-uid="57b995c8fb"] .ordered-list,.formkit-form[data-uid="57b995c8fb"] .unordered-list{list-style-position:outside !important;padding-left:1em;}.formkit-form[data-uid="57b995c8fb"] .list-item{padding-left:0;}.formkit-form[data-uid="57b995c8fb"][data-format="modal"]{display:none;}.formkit-form[data-uid="57b995c8fb"][data-format="slide in"]{display:none;}.formkit-form[data-uid="57b995c8fb"][data-format="sticky bar"]{display:none;}.formkit-sticky-bar .formkit-form[data-uid="57b995c8fb"][data-format="sticky bar"]{display:block;}.formkit-form[data-uid="57b995c8fb"] .formkit-input,.formkit-form[data-uid="57b995c8fb"] .formkit-select,.formkit-form[data-uid="57b995c8fb"] .formkit-checkboxes{width:100%;}.formkit-form[data-uid="57b995c8fb"] .formkit-button,.formkit-form[data-uid="57b995c8fb"] .formkit-submit{border:0;border-radius:5px;color:#ffffff;cursor:pointer;display:inline-block;text-align:center;font-size:15px;font-weight:500;cursor:pointer;margin-bottom:15px;overflow:hidden;padding:0;position:relative;vertical-align:middle;}.formkit-form[data-uid="57b995c8fb"] .formkit-button:hover,.formkit-form[data-uid="57b995c8fb"] .formkit-submit:hover,.formkit-form[data-uid="57b995c8fb"] .formkit-button:focus,.formkit-form[data-uid="57b995c8fb"] .formkit-submit:focus{outline:none;}.formkit-form[data-uid="57b995c8fb"] .formkit-button:hover > span,.formkit-form[data-uid="57b995c8fb"] .formkit-submit:hover > span,.formkit-form[data-uid="57b995c8fb"] .formkit-button:focus > span,.formkit-form[data-uid="57b995c8fb"] .formkit-submit:focus > span{background-color:rgba(0,0,0,0.1);}.formkit-form[data-uid="57b995c8fb"] .formkit-button > span,.formkit-form[data-uid="57b995c8fb"] .formkit-submit > span{display:block;-webkit-transition:all 300ms ease-in-out;transition:all 300ms ease-in-out;padding:12px 24px;}.formkit-form[data-uid="57b995c8fb"] .formkit-input{background:#ffffff;font-size:15px;padding:12px;border:1px solid #e3e3e3;-webkit-flex:1 0 auto;-ms-flex:1 0 auto;flex:1 0 auto;line-height:1.4;margin:0;-webkit-transition:border-color ease-out 300ms;transition:border-color ease-out 300ms;}.formkit-form[data-uid="57b995c8fb"] .formkit-input:focus{outline:none;border-color:#1677be;-webkit-transition:border-color ease 300ms;transition:border-color ease 300ms;}.formkit-form[data-uid="57b995c8fb"] .formkit-input::-webkit-input-placeholder{color:inherit;opacity:0.8;}.formkit-form[data-uid="57b995c8fb"] .formkit-input::-moz-placeholder{color:inherit;opacity:0.8;}.formkit-form[data-uid="57b995c8fb"] .formkit-input:-ms-input-placeholder{color:inherit;opacity:0.8;}.formkit-form[data-uid="57b995c8fb"] .formkit-input::placeholder{color:inherit;opacity:0.8;}.formkit-form[data-uid="57b995c8fb"] [data-group="dropdown"]{position:relative;display:inline-block;width:100%;}.formkit-form[data-uid="57b995c8fb"] [data-group="dropdown"]::before{content:"";top:calc(50% - 2.5px);right:10px;position:absolute;pointer-events:none;border-color:#4f4f4f transparent transparent transparent;border-style:solid;border-width:6px 6px 0 6px;height:0;width:0;z-index:999;}.formkit-form[data-uid="57b995c8fb"] [data-group="dropdown"] select{height:auto;width:100%;cursor:pointer;color:#333333;line-height:1.4;margin-bottom:0;padding:0 6px;-webkit-appearance:none;-moz-appearance:none;appearance:none;font-size:15px;padding:12px;padding-right:25px;border:1px solid #e3e3e3;background:#ffffff;}.formkit-form[data-uid="57b995c8fb"] [data-group="dropdown"] select:focus{outline:none;}.formkit-form[data-uid="57b995c8fb"] [data-group="checkboxes"]{text-align:left;margin:0;}.formkit-form[data-uid="57b995c8fb"] [data-group="checkboxes"] [data-group="checkbox"]{margin-bottom:10px;}.formkit-form[data-uid="57b995c8fb"] [data-group="checkboxes"] [data-group="checkbox"] *{cursor:pointer;}.formkit-form[data-uid="57b995c8fb"] [data-group="checkboxes"] [data-group="checkbox"]:last-of-type{margin-bottom:0;}.formkit-form[data-uid="57b995c8fb"] [data-group="checkboxes"] [data-group="checkbox"] input[type="checkbox"]{display:none;}.formkit-form[data-uid="57b995c8fb"] [data-group="checkboxes"] [data-group="checkbox"] input[type="checkbox"] + label::after{content:none;}.formkit-form[data-uid="57b995c8fb"] [data-group="checkboxes"] [data-group="checkbox"] input[type="checkbox"]:checked + label::after{border-color:#ffffff;content:"";}.formkit-form[data-uid="57b995c8fb"] [data-group="checkboxes"] [data-group="checkbox"] input[type="checkbox"]:checked + label::before{background:#10bf7a;border-color:#10bf7a;}.formkit-form[data-uid="57b995c8fb"] [data-group="checkboxes"] [data-group="checkbox"] label{position:relative;display:inline-block;padding-left:28px;}.formkit-form[data-uid="57b995c8fb"] [data-group="checkboxes"] [data-group="checkbox"] label::before,.formkit-form[data-uid="57b995c8fb"] [data-group="checkboxes"] [data-group="checkbox"] label::after{position:absolute;content:"";display:inline-block;}.formkit-form[data-uid="57b995c8fb"] [data-group="checkboxes"] [data-group="checkbox"] label::before{height:16px;width:16px;border:1px solid #e3e3e3;background:#ffffff;left:0px;top:3px;}.formkit-form[data-uid="57b995c8fb"] [data-group="checkboxes"] [data-group="checkbox"] label::after{height:4px;width:8px;border-left:2px solid #4d4d4d;border-bottom:2px solid #4d4d4d;-webkit-transform:rotate(-45deg);-ms-transform:rotate(-45deg);transform:rotate(-45deg);left:4px;top:8px;}.formkit-form[data-uid="57b995c8fb"] .formkit-alert{background:#f9fafb;border:1px solid #e3e3e3;border-radius:5px;-webkit-flex:1 0 auto;-ms-flex:1 0 auto;flex:1 0 auto;list-style:none;margin:25px auto;padding:12px;text-align:center;width:100%;}.formkit-form[data-uid="57b995c8fb"] .formkit-alert:empty{display:none;}.formkit-form[data-uid="57b995c8fb"] .formkit-alert-success{background:#d3fbeb;border-color:#10bf7a;color:#0c905c;}.formkit-form[data-uid="57b995c8fb"] .formkit-alert-error{background:#fde8e2;border-color:#f2643b;color:#ea4110;}.formkit-form[data-uid="57b995c8fb"] .formkit-spinner{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;height:0px;width:0px;margin:0 auto;position:absolute;top:0;left:0;right:0;width:0px;overflow:hidden;text-align:center;-webkit-transition:all 300ms ease-in-out;transition:all 300ms ease-in-out;}.formkit-form[data-uid="57b995c8fb"] .formkit-spinner > div{margin:auto;width:12px;height:12px;background-color:#fff;opacity:0.3;border-radius:100%;display:inline-block;-webkit-animation:formkit-bouncedelay-formkit-form-data-uid-57b995c8fb- 1.4s infinite ease-in-out both;animation:formkit-bouncedelay-formkit-form-data-uid-57b995c8fb- 1.4s infinite ease-in-out both;}.formkit-form[data-uid="57b995c8fb"] .formkit-spinner > div:nth-child(1){-webkit-animation-delay:-0.32s;animation-delay:-0.32s;}.formkit-form[data-uid="57b995c8fb"] .formkit-spinner > div:nth-child(2){-webkit-animation-delay:-0.16s;animation-delay:-0.16s;}.formkit-form[data-uid="57b995c8fb"] .formkit-submit[data-active] .formkit-spinner{opacity:1;height:100%;width:50px;}.formkit-form[data-uid="57b995c8fb"] .formkit-submit[data-active] .formkit-spinner ~ span{opacity:0;}.formkit-form[data-uid="57b995c8fb"] .formkit-powered-by[data-active="false"]{opacity:0.35;}.formkit-form[data-uid="57b995c8fb"] .formkit-powered-by-convertkit-container{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;width:100%;margin:10px 0;position:relative;}.formkit-form[data-uid="57b995c8fb"] .formkit-powered-by-convertkit-container[data-active="false"]{opacity:0.35;}.formkit-form[data-uid="57b995c8fb"] .formkit-powered-by-convertkit{-webkit-align-items:center;-webkit-box-align:center;-ms-flex-align:center;align-items:center;background-color:#ffffff;border-radius:9px;color:#3d3d3d;cursor:pointer;display:block;height:36px;margin:0 auto;opacity:0.95;padding:0;-webkit-text-decoration:none;text-decoration:none;text-indent:100%;-webkit-transition:ease-in-out all 200ms;transition:ease-in-out all 200ms;white-space:nowrap;overflow:hidden;-webkit-user-select:none;-moz-user-select:none;-ms-user-select:none;user-select:none;width:157px;background-repeat:no-repeat;background-position:center;background-image:url("data:image/svg+xml;charset=utf8,%3Csvg width='133' height='36' viewBox='0 0 133 36' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0.861 25.5C0.735 25.5 0.651 25.416 0.651 25.29V10.548C0.651 10.422 0.735 10.338 0.861 10.338H6.279C9.072 10.338 10.668 11.451 10.668 13.824C10.668 15.819 9.219 16.932 8.001 17.226C7.707 17.268 7.707 17.625 8.022 17.688C9.912 18.108 11.088 19.116 11.088 21.321C11.088 23.715 9.429 25.5 6.426 25.5H0.861ZM5.397 23.085C6.825 23.085 7.518 22.224 7.518 21.006C7.518 19.683 6.825 18.948 5.397 18.948H4.2V23.085H5.397ZM5.313 16.617C6.51 16.617 7.245 15.945 7.245 14.601C7.245 13.383 6.51 12.753 5.25 12.753H4.2V16.617H5.313ZM17.9758 23.883C17.9758 23.568 17.6608 23.505 17.5348 23.799C17.0308 24.954 16.1698 25.731 14.5528 25.731C12.8728 25.731 12.0958 24.471 12.0958 22.707V14.937C12.0958 14.811 12.1798 14.727 12.3058 14.727H15.2248C15.3508 14.727 15.4348 14.811 15.4348 14.937V21.657C15.4348 22.581 15.7708 23.022 16.4638 23.022C17.1778 23.022 17.6188 22.581 17.6188 21.657V14.937C17.6188 14.811 17.7028 14.727 17.8288 14.727H20.7478C20.8738 14.727 20.9578 14.811 20.9578 14.937V25.29C20.9578 25.416 20.8738 25.5 20.7478 25.5H18.1858C18.0598 25.5 17.9758 25.416 17.9758 25.29V23.883ZM25.6141 25.29C25.6141 25.416 25.5301 25.5 25.4041 25.5H22.4851C22.3591 25.5 22.2751 25.416 22.2751 25.29V14.937C22.2751 14.811 22.3591 14.727 22.4851 14.727H25.4041C25.5301 14.727 25.6141 14.811 25.6141 14.937V25.29ZM23.9131 13.74C22.8001 13.74 22.0441 12.942 22.0441 11.934C22.0441 10.926 22.8001 10.107 23.9131 10.107C25.0051 10.107 25.7611 10.926 25.7611 11.934C25.7611 12.942 25.0051 13.74 23.9131 13.74ZM26.7883 10.548C26.7883 10.422 26.8723 10.338 26.9983 10.338H29.9173C30.0433 10.338 30.1273 10.422 30.1273 10.548V22.056C30.1273 22.749 30.2533 23.085 30.8203 23.085C31.0093 23.085 31.1983 23.043 31.3663 23.001C31.5133 22.959 31.6183 22.959 31.6183 23.127V25.059C31.6183 25.164 31.5763 25.269 31.4923 25.311C30.9673 25.521 30.2953 25.71 29.5813 25.71C27.7123 25.71 26.7883 24.639 26.7883 22.476V10.548ZM32.4237 14.727C32.8227 14.727 32.9277 14.538 32.9697 14.055L33.1167 12.039C33.1167 11.913 33.2217 11.829 33.3477 11.829H35.8887C36.0147 11.829 36.0987 11.913 36.0987 12.039V14.517C36.0987 14.643 36.1827 14.727 36.3087 14.727H38.2827C38.4087 14.727 38.4927 14.811 38.4927 14.937V16.659C38.4927 16.785 38.4087 16.869 38.2827 16.869H36.0777V22.056C36.0777 22.875 36.5397 23.085 37.0647 23.085C37.4847 23.085 37.9467 22.938 38.3247 22.707C38.4717 22.623 38.5767 22.665 38.5767 22.833V24.828C38.5767 24.933 38.5347 25.017 38.4507 25.08C37.8417 25.458 36.9807 25.71 36.0357 25.71C34.2927 25.71 32.7387 24.912 32.7387 22.476V16.869H31.8567C31.7307 16.869 31.6467 16.785 31.6467 16.659V14.937C31.6467 14.811 31.7307 14.727 31.8567 14.727H32.4237ZM51.3808 14.727C51.5068 14.727 51.5908 14.79 51.6118 14.916L52.3888 19.851L52.5778 21.174C52.6198 21.468 52.9558 21.468 52.9768 21.174C53.0398 20.712 53.0818 20.271 53.1658 19.83L53.8798 14.916C53.9008 14.79 53.9848 14.727 54.1108 14.727H56.6728C56.8198 14.727 56.8828 14.811 56.8618 14.958L54.6778 25.311C54.6568 25.437 54.5728 25.5 54.4468 25.5H51.3178C51.1918 25.5 51.1078 25.437 51.0868 25.311L50.1208 20.082L49.8898 18.633C49.8688 18.444 49.6588 18.444 49.6378 18.633L49.4068 20.103L48.5458 25.311C48.5248 25.437 48.4408 25.5 48.3148 25.5H45.2068C45.0808 25.5 44.9968 25.437 44.9758 25.311L42.8128 14.958C42.7918 14.811 42.8548 14.727 43.0018 14.727H45.9628C46.0888 14.727 46.1728 14.79 46.1938 14.916L46.9288 19.83C47.0128 20.271 47.0758 20.754 47.1388 21.195C47.2018 21.51 47.4748 21.531 47.5378 21.195L47.7478 19.872L48.6088 14.916C48.6298 14.79 48.7138 14.727 48.8398 14.727H51.3808ZM61.1582 25.29C61.1582 25.416 61.0742 25.5 60.9482 25.5H58.0292C57.9032 25.5 57.8192 25.416 57.8192 25.29V14.937C57.8192 14.811 57.9032 14.727 58.0292 14.727H60.9482C61.0742 14.727 61.1582 14.811 61.1582 14.937V25.29ZM59.4572 13.74C58.3442 13.74 57.5882 12.942 57.5882 11.934C57.5882 10.926 58.3442 10.107 59.4572 10.107C60.5492 10.107 61.3052 10.926 61.3052 11.934C61.3052 12.942 60.5492 13.74 59.4572 13.74ZM62.8154 14.727C63.2144 14.727 63.3194 14.538 63.3614 14.055L63.5084 12.039C63.5084 11.913 63.6134 11.829 63.7394 11.829H66.2804C66.4064 11.829 66.4904 11.913 66.4904 12.039V14.517C66.4904 14.643 66.5744 14.727 66.7004 14.727H68.6744C68.8004 14.727 68.8844 14.811 68.8844 14.937V16.659C68.8844 16.785 68.8004 16.869 68.6744 16.869H66.4694V22.056C66.4694 22.875 66.9314 23.085 67.4564 23.085C67.8764 23.085 68.3384 22.938 68.7164 22.707C68.8634 22.623 68.9684 22.665 68.9684 22.833V24.828C68.9684 24.933 68.9264 25.017 68.8424 25.08C68.2334 25.458 67.3724 25.71 66.4274 25.71C64.6844 25.71 63.1304 24.912 63.1304 22.476V16.869H62.2484C62.1224 16.869 62.0384 16.785 62.0384 16.659V14.937C62.0384 14.811 62.1224 14.727 62.2484 14.727H62.8154ZM73.4298 16.323C73.4298 16.638 73.7868 16.68 73.9128 16.407C74.3748 15.315 75.1308 14.496 76.6008 14.496C78.2178 14.496 78.9528 15.609 78.9528 17.373V25.29C78.9528 25.416 78.8688 25.5 78.7428 25.5H75.8238C75.6978 25.5 75.6138 25.416 75.6138 25.29V18.633C75.6138 17.709 75.2778 17.268 74.5848 17.268C73.8708 17.268 73.4298 17.709 73.4298 18.633V25.29C73.4298 25.416 73.3458 25.5 73.2198 25.5H70.3008C70.1748 25.5 70.0908 25.416 70.0908 25.29V10.548C70.0908 10.422 70.1748 10.338 70.3008 10.338H73.2198C73.3458 10.338 73.4298 10.422 73.4298 10.548V16.323Z' fill='%231E1E1E'/%3E%3Cpath d='M100.132 16.3203C105.58 17.3761 107.272 22.4211 107.318 27.4961C107.318 27.6101 107.226 27.7041 107.112 27.7041H100.252C100.138 27.7041 100.046 27.6121 100.046 27.5001C100.026 23.5629 99.3877 20.0896 95.4865 19.9396C95.3705 19.9356 95.2725 20.0276 95.2725 20.1456V27.5001C95.2725 27.6141 95.1806 27.7061 95.0666 27.7061H88.206C88.092 27.7061 88 27.6141 88 27.5001V8.75585C88 8.64187 88.092 8.54989 88.206 8.54989H95.0686C95.1826 8.54989 95.2745 8.64187 95.2745 8.75585V15.7764C95.2745 15.8804 95.3585 15.9644 95.4625 15.9644C95.5445 15.9644 95.6185 15.9104 95.6425 15.8324C97.4081 10.0416 100.709 8.58588 106.07 8.55189C106.184 8.55189 106.276 8.64387 106.276 8.75785V15.7604C106.276 15.8744 106.184 15.9664 106.07 15.9664H100.166C100.066 15.9664 99.9856 16.0464 99.9856 16.1464C99.9856 16.2304 100.048 16.3043 100.132 16.3203ZM118.918 20.7095V16.1704C118.918 16.0564 119.01 15.9644 119.124 15.9644H124.173C124.273 15.9644 124.353 15.8844 124.353 15.7844C124.353 15.6985 124.291 15.6245 124.207 15.6085C120.256 14.8246 118.432 12.5511 118.37 8.75585C118.368 8.64387 118.458 8.54989 118.572 8.54989H125.986C126.1 8.54989 126.192 8.64187 126.192 8.75585V11.9532C126.192 12.0672 126.284 12.1592 126.398 12.1592H130.649C130.763 12.1592 130.855 12.2511 130.855 12.3651V15.7624C130.855 15.8764 130.763 15.9684 130.649 15.9684H126.398C126.284 15.9684 126.192 16.0604 126.192 16.1744V19.8356C126.192 21.1294 126.986 21.5553 128.04 21.5553C129.692 21.5553 131.323 20.8114 131.977 20.4735C132.113 20.4035 132.277 20.5015 132.277 20.6555V26.3543C132.277 26.5063 132.193 26.6463 132.059 26.7183C131.413 27.0582 129.418 28 127.136 28C122.435 27.996 118.918 26.0824 118.918 20.7095ZM109.266 27.4981V16.1704C109.266 16.0564 109.358 15.9644 109.472 15.9644H116.334C116.448 15.9644 116.54 16.0564 116.54 16.1704V27.4981C116.54 27.6121 116.448 27.7041 116.334 27.7041H109.472C109.358 27.7021 109.266 27.6101 109.266 27.4981ZM108.876 11.4913C108.876 13.4189 110.238 14.9826 112.853 14.9826C115.469 14.9826 116.83 13.4189 116.83 11.4913C116.83 9.56369 115.471 8 112.853 8C110.238 8 108.876 9.56369 108.876 11.4913Z' fill='%231E1E1E'/%3E%3C/svg%3E");}.formkit-form[data-uid="57b995c8fb"] .formkit-powered-by-convertkit:hover,.formkit-form[data-uid="57b995c8fb"] .formkit-powered-by-convertkit:focus{background-color:#ffffff;-webkit-transform:scale(1.025) perspective(1px);-ms-transform:scale(1.025) perspective(1px);transform:scale(1.025) perspective(1px);opacity:1;}.formkit-form[data-uid="57b995c8fb"] .formkit-powered-by-convertkit[data-variant="dark"],.formkit-form[data-uid="57b995c8fb"] .formkit-powered-by-convertkit[data-variant="light"]{background-color:transparent;border-color:transparent;width:133px;}.formkit-form[data-uid="57b995c8fb"] .formkit-powered-by-convertkit[data-variant="light"]{color:#ffffff;background-image:url("data:image/svg+xml;charset=utf8,%3Csvg width='133' height='36' viewBox='0 0 133 36' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M0.861 25.5C0.735 25.5 0.651 25.416 0.651 25.29V10.548C0.651 10.422 0.735 10.338 0.861 10.338H6.279C9.072 10.338 10.668 11.451 10.668 13.824C10.668 15.819 9.219 16.932 8.001 17.226C7.707 17.268 7.707 17.625 8.022 17.688C9.912 18.108 11.088 19.116 11.088 21.321C11.088 23.715 9.429 25.5 6.426 25.5H0.861ZM5.397 23.085C6.825 23.085 7.518 22.224 7.518 21.006C7.518 19.683 6.825 18.948 5.397 18.948H4.2V23.085H5.397ZM5.313 16.617C6.51 16.617 7.245 15.945 7.245 14.601C7.245 13.383 6.51 12.753 5.25 12.753H4.2V16.617H5.313ZM17.9758 23.883C17.9758 23.568 17.6608 23.505 17.5348 23.799C17.0308 24.954 16.1698 25.731 14.5528 25.731C12.8728 25.731 12.0958 24.471 12.0958 22.707V14.937C12.0958 14.811 12.1798 14.727 12.3058 14.727H15.2248C15.3508 14.727 15.4348 14.811 15.4348 14.937V21.657C15.4348 22.581 15.7708 23.022 16.4638 23.022C17.1778 23.022 17.6188 22.581 17.6188 21.657V14.937C17.6188 14.811 17.7028 14.727 17.8288 14.727H20.7478C20.8738 14.727 20.9578 14.811 20.9578 14.937V25.29C20.9578 25.416 20.8738 25.5 20.7478 25.5H18.1858C18.0598 25.5 17.9758 25.416 17.9758 25.29V23.883ZM25.6141 25.29C25.6141 25.416 25.5301 25.5 25.4041 25.5H22.4851C22.3591 25.5 22.2751 25.416 22.2751 25.29V14.937C22.2751 14.811 22.3591 14.727 22.4851 14.727H25.4041C25.5301 14.727 25.6141 14.811 25.6141 14.937V25.29ZM23.9131 13.74C22.8001 13.74 22.0441 12.942 22.0441 11.934C22.0441 10.926 22.8001 10.107 23.9131 10.107C25.0051 10.107 25.7611 10.926 25.7611 11.934C25.7611 12.942 25.0051 13.74 23.9131 13.74ZM26.7883 10.548C26.7883 10.422 26.8723 10.338 26.9983 10.338H29.9173C30.0433 10.338 30.1273 10.422 30.1273 10.548V22.056C30.1273 22.749 30.2533 23.085 30.8203 23.085C31.0093 23.085 31.1983 23.043 31.3663 23.001C31.5133 22.959 31.6183 22.959 31.6183 23.127V25.059C31.6183 25.164 31.5763 25.269 31.4923 25.311C30.9673 25.521 30.2953 25.71 29.5813 25.71C27.7123 25.71 26.7883 24.639 26.7883 22.476V10.548ZM32.4237 14.727C32.8227 14.727 32.9277 14.538 32.9697 14.055L33.1167 12.039C33.1167 11.913 33.2217 11.829 33.3477 11.829H35.8887C36.0147 11.829 36.0987 11.913 36.0987 12.039V14.517C36.0987 14.643 36.1827 14.727 36.3087 14.727H38.2827C38.4087 14.727 38.4927 14.811 38.4927 14.937V16.659C38.4927 16.785 38.4087 16.869 38.2827 16.869H36.0777V22.056C36.0777 22.875 36.5397 23.085 37.0647 23.085C37.4847 23.085 37.9467 22.938 38.3247 22.707C38.4717 22.623 38.5767 22.665 38.5767 22.833V24.828C38.5767 24.933 38.5347 25.017 38.4507 25.08C37.8417 25.458 36.9807 25.71 36.0357 25.71C34.2927 25.71 32.7387 24.912 32.7387 22.476V16.869H31.8567C31.7307 16.869 31.6467 16.785 31.6467 16.659V14.937C31.6467 14.811 31.7307 14.727 31.8567 14.727H32.4237ZM51.3808 14.727C51.5068 14.727 51.5908 14.79 51.6118 14.916L52.3888 19.851L52.5778 21.174C52.6198 21.468 52.9558 21.468 52.9768 21.174C53.0398 20.712 53.0818 20.271 53.1658 19.83L53.8798 14.916C53.9008 14.79 53.9848 14.727 54.1108 14.727H56.6728C56.8198 14.727 56.8828 14.811 56.8618 14.958L54.6778 25.311C54.6568 25.437 54.5728 25.5 54.4468 25.5H51.3178C51.1918 25.5 51.1078 25.437 51.0868 25.311L50.1208 20.082L49.8898 18.633C49.8688 18.444 49.6588 18.444 49.6378 18.633L49.4068 20.103L48.5458 25.311C48.5248 25.437 48.4408 25.5 48.3148 25.5H45.2068C45.0808 25.5 44.9968 25.437 44.9758 25.311L42.8128 14.958C42.7918 14.811 42.8548 14.727 43.0018 14.727H45.9628C46.0888 14.727 46.1728 14.79 46.1938 14.916L46.9288 19.83C47.0128 20.271 47.0758 20.754 47.1388 21.195C47.2018 21.51 47.4748 21.531 47.5378 21.195L47.7478 19.872L48.6088 14.916C48.6298 14.79 48.7138 14.727 48.8398 14.727H51.3808ZM61.1582 25.29C61.1582 25.416 61.0742 25.5 60.9482 25.5H58.0292C57.9032 25.5 57.8192 25.416 57.8192 25.29V14.937C57.8192 14.811 57.9032 14.727 58.0292 14.727H60.9482C61.0742 14.727 61.1582 14.811 61.1582 14.937V25.29ZM59.4572 13.74C58.3442 13.74 57.5882 12.942 57.5882 11.934C57.5882 10.926 58.3442 10.107 59.4572 10.107C60.5492 10.107 61.3052 10.926 61.3052 11.934C61.3052 12.942 60.5492 13.74 59.4572 13.74ZM62.8154 14.727C63.2144 14.727 63.3194 14.538 63.3614 14.055L63.5084 12.039C63.5084 11.913 63.6134 11.829 63.7394 11.829H66.2804C66.4064 11.829 66.4904 11.913 66.4904 12.039V14.517C66.4904 14.643 66.5744 14.727 66.7004 14.727H68.6744C68.8004 14.727 68.8844 14.811 68.8844 14.937V16.659C68.8844 16.785 68.8004 16.869 68.6744 16.869H66.4694V22.056C66.4694 22.875 66.9314 23.085 67.4564 23.085C67.8764 23.085 68.3384 22.938 68.7164 22.707C68.8634 22.623 68.9684 22.665 68.9684 22.833V24.828C68.9684 24.933 68.9264 25.017 68.8424 25.08C68.2334 25.458 67.3724 25.71 66.4274 25.71C64.6844 25.71 63.1304 24.912 63.1304 22.476V16.869H62.2484C62.1224 16.869 62.0384 16.785 62.0384 16.659V14.937C62.0384 14.811 62.1224 14.727 62.2484 14.727H62.8154ZM73.4298 16.323C73.4298 16.638 73.7868 16.68 73.9128 16.407C74.3748 15.315 75.1308 14.496 76.6008 14.496C78.2178 14.496 78.9528 15.609 78.9528 17.373V25.29C78.9528 25.416 78.8688 25.5 78.7428 25.5H75.8238C75.6978 25.5 75.6138 25.416 75.6138 25.29V18.633C75.6138 17.709 75.2778 17.268 74.5848 17.268C73.8708 17.268 73.4298 17.709 73.4298 18.633V25.29C73.4298 25.416 73.3458 25.5 73.2198 25.5H70.3008C70.1748 25.5 70.0908 25.416 70.0908 25.29V10.548C70.0908 10.422 70.1748 10.338 70.3008 10.338H73.2198C73.3458 10.338 73.4298 10.422 73.4298 10.548V16.323Z' fill='white'/%3E%3Cpath d='M100.132 16.3203C105.58 17.3761 107.272 22.4211 107.318 27.4961C107.318 27.6101 107.226 27.7041 107.112 27.7041H100.252C100.138 27.7041 100.046 27.6121 100.046 27.5001C100.026 23.5629 99.3877 20.0896 95.4865 19.9396C95.3705 19.9356 95.2725 20.0276 95.2725 20.1456V27.5001C95.2725 27.6141 95.1806 27.7061 95.0666 27.7061H88.206C88.092 27.7061 88 27.6141 88 27.5001V8.75585C88 8.64187 88.092 8.54989 88.206 8.54989H95.0686C95.1826 8.54989 95.2745 8.64187 95.2745 8.75585V15.7764C95.2745 15.8804 95.3585 15.9644 95.4625 15.9644C95.5445 15.9644 95.6185 15.9104 95.6425 15.8324C97.4081 10.0416 100.709 8.58588 106.07 8.55189C106.184 8.55189 106.276 8.64387 106.276 8.75785V15.7604C106.276 15.8744 106.184 15.9664 106.07 15.9664H100.166C100.066 15.9664 99.9856 16.0464 99.9856 16.1464C99.9856 16.2304 100.048 16.3043 100.132 16.3203ZM118.918 20.7095V16.1704C118.918 16.0564 119.01 15.9644 119.124 15.9644H124.173C124.273 15.9644 124.353 15.8844 124.353 15.7844C124.353 15.6985 124.291 15.6245 124.207 15.6085C120.256 14.8246 118.432 12.5511 118.37 8.75585C118.368 8.64387 118.458 8.54989 118.572 8.54989H125.986C126.1 8.54989 126.192 8.64187 126.192 8.75585V11.9532C126.192 12.0672 126.284 12.1592 126.398 12.1592H130.649C130.763 12.1592 130.855 12.2511 130.855 12.3651V15.7624C130.855 15.8764 130.763 15.9684 130.649 15.9684H126.398C126.284 15.9684 126.192 16.0604 126.192 16.1744V19.8356C126.192 21.1294 126.986 21.5553 128.04 21.5553C129.692 21.5553 131.323 20.8114 131.977 20.4735C132.113 20.4035 132.277 20.5015 132.277 20.6555V26.3543C132.277 26.5063 132.193 26.6463 132.059 26.7183C131.413 27.0582 129.418 28 127.136 28C122.435 27.996 118.918 26.0824 118.918 20.7095ZM109.266 27.4981V16.1704C109.266 16.0564 109.358 15.9644 109.472 15.9644H116.334C116.448 15.9644 116.54 16.0564 116.54 16.1704V27.4981C116.54 27.6121 116.448 27.7041 116.334 27.7041H109.472C109.358 27.7021 109.266 27.6101 109.266 27.4981ZM108.876 11.4913C108.876 13.4189 110.238 14.9826 112.853 14.9826C115.469 14.9826 116.83 13.4189 116.83 11.4913C116.83 9.56369 115.471 8 112.853 8C110.238 8 108.876 9.56369 108.876 11.4913Z' fill='white'/%3E%3C/svg%3E");}@-webkit-keyframes formkit-bouncedelay-formkit-form-data-uid-57b995c8fb-{0%,80%,100%{-webkit-transform:scale(0);-ms-transform:scale(0);transform:scale(0);}40%{-webkit-transform:scale(1);-ms-transform:scale(1);transform:scale(1);}}@keyframes formkit-bouncedelay-formkit-form-data-uid-57b995c8fb-{0%,80%,100%{-webkit-transform:scale(0);-ms-transform:scale(0);transform:scale(0);}40%{-webkit-transform:scale(1);-ms-transform:scale(1);transform:scale(1);}}.formkit-form[data-uid="57b995c8fb"] blockquote{padding:10px 20px;margin:0 0 20px;border-left:5px solid #e1e1e1;}.formkit-form[data-uid="57b995c8fb"] .seva-custom-content{padding:15px;font-size:16px;color:#fff;mix-blend-mode:difference;}.formkit-form[data-uid="57b995c8fb"] .formkit-modal.guard{max-width:420px;width:100%;} .formkit-form[data-uid="57b995c8fb"]{max-width:700px;}.formkit-form[data-uid="57b995c8fb"] [data-style="clean"]{width:100%;}.formkit-form[data-uid="57b995c8fb"] .formkit-fields{display:-webkit-box;display:-webkit-flex;display:-ms-flexbox;display:flex;-webkit-flex-wrap:wrap;-ms-flex-wrap:wrap;flex-wrap:wrap;margin:0 auto;}.formkit-form[data-uid="57b995c8fb"] .formkit-field,.formkit-form[data-uid="57b995c8fb"] .formkit-submit{margin:0 0 15px 0;-webkit-flex:1 0 100%;-ms-flex:1 0 100%;flex:1 0 100%;}.formkit-form[data-uid="57b995c8fb"] .formkit-powered-by-convertkit-container{margin:0;}.formkit-form[data-uid="57b995c8fb"] .formkit-submit{position:static;}.formkit-form[data-uid="57b995c8fb"][min-width~="700"] [data-style="clean"],.formkit-form[data-uid="57b995c8fb"][min-width~="800"] [data-style="clean"]{padding:10px;padding-top:56px;}.formkit-form[data-uid="57b995c8fb"][min-width~="700"] .formkit-fields[data-stacked="false"],.formkit-form[data-uid="57b995c8fb"][min-width~="800"] .formkit-fields[data-stacked="false"]{margin-left:-5px;margin-right:-5px;}.formkit-form[data-uid="57b995c8fb"][min-width~="700"] .formkit-fields[data-stacked="false"] .formkit-field,.formkit-form[data-uid="57b995c8fb"][min-width~="800"] .formkit-fields[data-stacked="false"] .formkit-field,.formkit-form[data-uid="57b995c8fb"][min-width~="700"] .formkit-fields[data-stacked="false"] .formkit-submit,.formkit-form[data-uid="57b995c8fb"][min-width~="800"] .formkit-fields[data-stacked="false"] .formkit-submit{margin:0 5px 15px 5px;}.formkit-form[data-uid="57b995c8fb"][min-width~="700"] .formkit-fields[data-stacked="false"] .formkit-field,.formkit-form[data-uid="57b995c8fb"][min-width~="800"] .formkit-fields[data-stacked="false"] .formkit-field{-webkit-flex:100 1 auto;-ms-flex:100 1 auto;flex:100 1 auto;}.formkit-form[data-uid="57b995c8fb"][min-width~="700"] .formkit-fields[data-stacked="false"] .formkit-submit,.formkit-form[data-uid="57b995c8fb"][min-width~="800"] .formkit-fields[data-stacked="false"] .formkit-submit{-webkit-flex:1 1 auto;-ms-flex:1 1 auto;flex:1 1 auto;} </style></form>
+
+    </div>
+
+    <!-- WHAT ELSE -->
+    <div class="what-else">
+      <div class="what-else-title">With that money you could have...</div>
+      <div class="what-else-grid" id="whatElseGrid"></div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-block">
+      <h3>Sound familiar?</h3>
+      <p>Corporations design these habits deliberately. See exactly how they engineer your spending on Costly Choices.</p>
+      <div class="cta-buttons">
+        <a href="https://www.youtube.com/@Costly_Choices_Official" target="_blank" rel="noopener" class="btn-primary">Watch on YouTube</a>
+        <button class="btn-secondary" onclick="shareResult()">Share Your Result</button>
+      </div>
+    </div>
+
+    <div class="reset-link">
+      <button onclick="resetCalc()">← Calculate a different habit</button>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    Built by <a href="https://www.youtube.com/@Costly_Choices_Official" target="_blank" rel="noopener">Costly Choices</a><br>
+    Free forever · Open source
+  </div>
+  <div class="footer-note">
+    All calculations are estimates for educational purposes only. Investment returns are not guaranteed. Past performance does not predict future results.
+  </div>
+</footer>
+
+<script>
+  let chartInstance = null;
+
+  // Frequency dropdown
+  document.getElementById('habitFreq').addEventListener('change', function() {
+    document.getElementById('customFreqField').style.display =
+      this.value === 'custom' ? 'block' : 'none';
+  });
+
+  // Years slider
+  document.getElementById('yearsSlider').addEventListener('input', function() {
+    document.getElementById('yearsDisplay').textContent = this.value + ' year' + (this.value == 1 ? '' : 's');
+  });
+
+  function applyPreset(btn) {
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('habitName').value = btn.dataset.name;
+    document.getElementById('habitCost').value = btn.dataset.cost;
+    document.getElementById('habitFreq').value = btn.dataset.freq;
+    document.getElementById('customFreqField').style.display = 'none';
+  }
+
+  function getTimesPerYear(freq, customTimes) {
+    switch(freq) {
+      case 'daily': return 365;
+      case 'weekdays': return 260;
+      case 'weekly': return 52;
+      case 'monthly': return 12;
+      case 'custom': return (parseFloat(customTimes) || 1) * 52;
+      default: return 365;
+    }
+  }
+
+  function fmt(n) {
+    if (n >= 1000000) return '$' + (n / 1000000).toFixed(2) + 'M';
+    if (n >= 1000) return '$' + Math.round(n).toLocaleString();
+    return '$' + n.toFixed(2);
+  }
+
+  function fmtShort(n) {
+    if (n >= 1000000) return '$' + (n / 1000000).toFixed(1) + 'M';
+    if (n >= 1000) return '$' + (n / 1000).toFixed(0) + 'K';
+    return '$' + Math.round(n);
+  }
+
+  function calculate() {
+    const name = document.getElementById('habitName').value.trim() || 'this habit';
+    const cost = parseFloat(document.getElementById('habitCost').value);
+    const freq = document.getElementById('habitFreq').value;
+    const customTimes = document.getElementById('customTimes').value;
+    const years = parseInt(document.getElementById('yearsSlider').value);
+    const returnRate = parseFloat(document.getElementById('returnRate').value) / 100;
+    const inflationRate = parseFloat(document.getElementById('inflationRate').value) / 100;
+
+    if (!cost || cost <= 0) {
+      document.getElementById('habitCost').focus();
+      document.getElementById('habitCost').style.borderColor = 'var(--accent2)';
+      setTimeout(() => document.getElementById('habitCost').style.borderColor = '', 2000);
+      return;
+    }
+
+    const timesPerYear = getTimesPerYear(freq, customTimes);
+    const yearlySpend = cost * timesPerYear;
+    const monthlySpend = yearlySpend / 12;
+    const totalSpend = yearlySpend * years;
+
+    // Inflation-adjusted total (future cost is higher)
+    let inflationTotal = 0;
+    for (let y = 1; y <= years; y++) {
+      inflationTotal += yearlySpend * Math.pow(1 + inflationRate, y);
+    }
+
+    // Investment future value (compound monthly contributions)
+    const monthlyContrib = monthlySpend;
+    const monthlyRate = returnRate / 12;
+    const months = years * 12;
+    let investedValue = monthlyContrib * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate) * (1 + monthlyRate);
+
+    // Build chart data
+    const labels = [];
+    const spendData = [];
+    const investData = [];
+    for (let y = 0; y <= years; y++) {
+      labels.push(y === 0 ? 'Now' : `Year ${y}`);
+      spendData.push(Math.round(yearlySpend * y));
+      const m = y * 12;
+      investData.push(Math.round(
+        m === 0 ? 0 : monthlyContrib * ((Math.pow(1 + monthlyRate, m) - 1) / monthlyRate) * (1 + monthlyRate)
+      ));
+    }
+
+    // Verdicts
+    const verdicts = [
+      `That's ${Math.round(yearlySpend / 52)} weeks of groceries every year, just on ${name}.`,
+      `Most people have no idea they're spending this much on ${name}. Now you do.`,
+      `This isn't about judging you — it's about showing you what the math actually looks like.`,
+      `Corporations spend billions designing this habit. The least you can do is know the price.`,
+      `This number doesn't include the mental cost of the habit. Just the financial one.`
+    ];
+    const verdict = verdicts[Math.floor(Math.random() * verdicts.length)];
+
+    // What else
+    const comparisons = [
+      { label: 'Round-trip flights', value: Math.floor(totalSpend / 800), unit: 'to Europe' },
+      { label: 'Months of rent', value: Math.floor(totalSpend / 1500), unit: 'at $1,500/mo' },
+      { label: 'Emergency fund', value: Math.round(totalSpend / 10000) + 'x', unit: 'funded' },
+      { label: 'College semesters', value: Math.floor(totalSpend / 12000), unit: 'paid for' },
+      { label: 'Used cars', value: Math.floor(totalSpend / 8000), unit: 'bought outright' },
+    ].filter(c => {
+      const val = parseFloat(c.value);
+      return val >= 1;
+    });
+
+    // Render
+    document.getElementById('resultHabitName').textContent = name;
+    document.getElementById('resultTotalCost').textContent = fmt(totalSpend);
+    document.getElementById('resultPeriod').textContent = `over ${years} year${years === 1 ? '' : 's'}`;
+    document.getElementById('resultVerdict').textContent = verdict;
+    document.getElementById('resultYearly').textContent = fmtShort(yearlySpend);
+    document.getElementById('resultMonthly').textContent = fmtShort(monthlySpend);
+    document.getElementById('resultInflation').textContent = fmtShort(inflationTotal);
+    document.getElementById('resultInvested').textContent = fmt(investedValue);
+    document.getElementById('resultInvestedDesc').textContent =
+      `If instead of spending ${fmt(monthlySpend)}/month on ${name}, you invested it at ${(returnRate * 100).toFixed(1)}% annual return — that's what you'd have after ${years} years. The real cost of a habit isn't just the money spent. It's the wealth never built.`;
+
+    const grid = document.getElementById('whatElseGrid');
+    grid.innerHTML = comparisons.slice(0, 4).map(c => `
+      <div class="what-else-item">
+        <strong>${c.value}</strong>${c.label}<br><span style="font-size:11px;color:var(--text-dim)">${c.unit}</span>
+      </div>
+    `).join('');
+
+    // Chart
+    if (chartInstance) chartInstance.destroy();
+    const ctx = document.getElementById('growthChart').getContext('2d');
+
+    // Thin out labels for readability
+    const step = years <= 10 ? 1 : years <= 20 ? 2 : 5;
+    const filteredLabels = labels.filter((_, i) => i % step === 0 || i === years);
+
+    chartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: 'Total spent',
+            data: spendData,
+            borderColor: '#e85d47',
+            backgroundColor: 'rgba(232,93,71,0.08)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.3,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+          },
+          {
+            label: 'If invested instead',
+            data: investData,
+            borderColor: '#4ecf82',
+            backgroundColor: 'rgba(78,207,130,0.06)',
+            borderWidth: 2,
+            fill: true,
+            tension: 0.3,
+            pointRadius: 0,
+            pointHoverRadius: 5,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { intersect: false, mode: 'index' },
+        plugins: {
+          legend: {
+            labels: {
+              color: '#7a7a6e',
+              font: { family: 'DM Mono', size: 11 },
+              boxWidth: 12,
+              padding: 20
+            }
+          },
+          tooltip: {
+            backgroundColor: '#1a1a17',
+            borderColor: '#2a2a25',
+            borderWidth: 1,
+            titleColor: '#f0ede4',
+            bodyColor: '#7a7a6e',
+            titleFont: { family: 'DM Mono', size: 11 },
+            bodyFont: { family: 'DM Mono', size: 11 },
+            callbacks: {
+              label: ctx => ` ${ctx.dataset.label}: $${ctx.raw.toLocaleString()}`
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: { color: 'rgba(42,42,37,0.8)', drawBorder: false },
+            ticks: {
+              color: '#4a4a42',
+              font: { family: 'DM Mono', size: 10 },
+              maxTicksLimit: 8,
+            }
+          },
+          y: {
+            grid: { color: 'rgba(42,42,37,0.8)', drawBorder: false },
+            ticks: {
+              color: '#4a4a42',
+              font: { family: 'DM Mono', size: 10 },
+              callback: v => v >= 1000 ? '$' + (v/1000).toFixed(0) + 'K' : '$' + v
+            }
+          }
+        }
+      }
+    });
+
+    // Show results
+    const resultsEl = document.getElementById('results');
+    resultsEl.style.display = 'block';
+    setTimeout(() => {
+      resultsEl.classList.add('visible');
+      resultsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  }
+
+  function resetCalc() {
+    const resultsEl = document.getElementById('results');
+    resultsEl.classList.remove('visible');
+    setTimeout(() => {
+      resultsEl.style.display = 'none';
+    }, 400);
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('calc').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function handleEmailSubmit() {
+    const input = document.getElementById('emailInput');
+    const email = input.value.trim();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(email)) {
+      input.style.borderColor = 'var(--accent2)';
+      input.focus();
+      setTimeout(() => input.style.borderColor = '', 2000);
+      return;
+    }
+
+    // ============================================================
+    // REPLACE THIS with your actual ConvertKit / Mailchimp logic
+    // Once you paste your embed code above, delete this function
+    // or wire it to your form's submit handler instead.
+    // For now it just shows the success state as a preview.
+    // ============================================================
+    document.getElementById('emailFormWrap').style.display = 'none';
+    document.getElementById('emailSuccess').style.display = 'block';
+  }
+
+  function shareResult() {
+    const name = document.getElementById('habitName').value.trim() || 'a habit';
+    const total = document.getElementById('resultTotalCost').textContent;
+    const years = document.getElementById('yearsSlider').value;
+    const text = `I just calculated that ${name} will cost me ${total} over ${years} years 😳 Find out yours → https://ali-rizaye.github.io/costly-habit-calculator/ via @Costly_Choices_Official`;
+
+    if (navigator.share) {
+      navigator.share({ title: 'Costly Habit Calculator', text });
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Result copied to clipboard! Paste it anywhere to share.');
+      });
+    } else {
+      prompt('Copy this to share:', text);
+    }
+  }
+</script>
+</body>
+</html>
